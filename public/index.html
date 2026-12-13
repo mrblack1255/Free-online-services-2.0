@@ -1,462 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rx Rabbi | Red Hat & Cyber Security</title>
-    <style>
-        :root {
-            --bg-color: #07090d;
-            --card-bg: rgba(15, 20, 28, 0.85);
-            --primary-red: #ff1e42;
-            --glow-red: rgba(255, 30, 66, 0.6);
-            --cyber-cyan: #00f3ff;
-            --text-main: #e2e8f0;
-            --text-muted: #94a3b8;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Courier New', Courier, monospace;
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            overflow-x: hidden;
-            line-height: 1.6;
-        }
-
-        #matrix-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            opacity: 0.22;
-        }
-
-        header {
-            background: rgba(7, 9, 13, 0.85);
-            backdrop-filter: blur(10px);
-            padding: 15px 6%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(255, 30, 66, 0.3);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--primary-red);
-            text-shadow: 0 0 10px var(--glow-red);
-            letter-spacing: 2px;
-        }
-
-        .status-badge {
-            font-size: 0.8rem;
-            padding: 5px 12px;
-            border: 1px solid var(--cyber-cyan);
-            color: var(--cyber-cyan);
-            border-radius: 20px;
-            box-shadow: 0 0 8px rgba(0, 243, 255, 0.3);
-        }
-
-        .hero {
-            text-align: center;
-            padding: 80px 20px 50px;
-            max-width: 900px;
-            margin: auto;
-        }
-
-        .glitch {
-            font-size: 3.2rem;
-            font-weight: 900;
-            text-transform: uppercase;
-            color: #fff;
-            letter-spacing: 3px;
-            text-shadow: 2px 2px var(--primary-red), -2px -2px var(--cyber-cyan);
-        }
-
-        .typing-box {
-            font-size: 1.2rem;
-            color: var(--cyber-cyan);
-            margin: 15px 0 30px;
-            min-height: 30px;
-        }
-
-        .cyber-btn {
-            display: inline-block;
-            padding: 12px 28px;
-            background: transparent;
-            color: var(--primary-red);
-            border: 2px solid var(--primary-red);
-            font-weight: bold;
-            text-decoration: none;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            transition: 0.3s;
-            cursor: pointer;
-        }
-
-        .cyber-btn:hover {
-            background: var(--primary-red);
-            color: #fff;
-            box-shadow: 0 0 20px var(--primary-red);
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .section-title {
-            text-align: center;
-            font-size: 1.8rem;
-            margin-bottom: 30px;
-            color: #fff;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .section-title span { color: var(--primary-red); }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
-        }
-
-        .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(8px);
-            padding: 25px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 30, 66, 0.25);
-            transition: 0.3s;
-        }
-
-        .card:hover {
-            transform: translateY(-6px);
-            border-color: var(--primary-red);
-            box-shadow: 0 10px 25px rgba(255, 30, 66, 0.25);
-        }
-
-        .card h3 { color: var(--primary-red); margin-bottom: 10px; }
-        .card p { color: var(--text-muted); font-size: 0.95rem; }
-
-        .contact-box {
-            background: var(--card-bg);
-            max-width: 650px;
-            margin: 50px auto;
-            padding: 30px;
-            border-radius: 12px;
-            border: 1px solid rgba(0, 243, 255, 0.3);
-        }
-
-        .input-group { margin-bottom: 18px; }
-        .input-group label {
-            display: block;
-            margin-bottom: 6px;
-            color: var(--cyber-cyan);
-            font-size: 0.9rem;
-        }
-
-        .input-group input, .input-group textarea {
-            width: 100%;
-            padding: 12px;
-            background: rgba(7, 9, 13, 0.9);
-            border: 1px solid #334155;
-            border-radius: 6px;
-            color: #fff;
-            outline: none;
-        }
-
-        .input-group input:focus, .input-group textarea:focus {
-            border-color: var(--primary-red);
-        }
-
-        #msg-status {
-            margin-top: 12px;
-            text-align: center;
-            color: #22c55e;
-            font-weight: bold;
-        }
-
-        .msg-feed {
-            margin-top: 35px;
-            border-top: 1px solid #334155;
-            padding-top: 25px;
-        }
-
-        .msg-item {
-            background: rgba(7, 9, 13, 0.85);
-            border-left: 3px solid var(--cyber-cyan);
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-        }
-
-        .msg-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            color: var(--cyber-cyan);
-            margin-bottom: 6px;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .admin-reply {
-            margin-top: 12px;
-            padding: 10px 14px;
-            background: rgba(255, 30, 66, 0.12);
-            border-left: 3px solid var(--primary-red);
-            border-radius: 4px;
-            font-size: 0.92rem;
-        }
-
-        .admin-reply strong { color: var(--primary-red); }
-
-        .reply-btn {
-            margin-top: 10px;
-            background: transparent;
-            border: 1px solid var(--primary-red);
-            color: var(--primary-red);
-            padding: 4px 10px;
-            font-size: 0.75rem;
-            cursor: pointer;
-            border-radius: 4px;
-        }
-
-        .reply-btn:hover {
-            background: var(--primary-red);
-            color: #fff;
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            border-top: 1px solid rgba(255, 30, 66, 0.2);
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rx Rabbi | Live Comms</title>
+  <style>
+    body {
+      background: #0b0f14;
+      color: #e6edf3;
+      font-family: monospace;
+      margin: 0;
+      padding: 20px;
+    }
+    .box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #121821;
+      border: 1px solid #263241;
+      border-radius: 8px;
+      padding: 20px;
+    }
+    h1, h2 {
+      color: #00ff9d;
+      margin-top: 0;
+    }
+    input, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #2d3b4e;
+      background: #0b0f14;
+      color: #e6edf3;
+      font-family: monospace;
+    }
+    button {
+      background: #00ff9d;
+      color: #0b0f14;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    button.reply-btn {
+      width: auto;
+      padding: 6px 12px;
+      margin-top: 10px;
+      background: #1f6feb;
+      color: #ffffff;
+    }
+    .msg {
+      background: #0b0f14;
+      border: 1px solid #222e3d;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .meta {
+      font-size: 12px;
+      color: #8b949e;
+    }
+    .reply-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: #10231c;
+      border-left: 3px solid #00ff9d;
+      border-radius: 4px;
+    }
+    #status {
+      margin-top: 10px;
+      color: #58a6ff;
+      min-height: 20px;
+    }
+  </style>
 </head>
 <body>
+  <div class="box">
+    <h1>RX RABBI // LIVE COMMS</h1>
 
-    <canvas id="matrix-canvas"></canvas>
+    <form id="msgForm">
+      <input type="text" id="nameInput" placeholder="Enter your name..." required />
+      <textarea id="msgInput" rows="3" placeholder="Write a message for Rx Rabbi..." required></textarea>
+      <button type="submit">TRANSMIT MESSAGE</button>
+    </form>
+    <div id="status"></div>
 
-    <header>
-        <div class="logo">&lt;Rx_Rabbi/&gt;</div>
-        <div class="status-badge">● API CONNECTED</div>
-    </header>
+    <hr style="border-color: #263241; margin: 24px 0;" />
 
-    <section class="hero">
-        <h1 class="glitch">RX RABBI</h1>
-        <div class="typing-box"><span id="typed-text"></span></div>
-        <a href="#contact" class="cyber-btn">Send Live Message</a>
-    </section>
+    <h2>Recent Transmissions & Replies</h2>
+    <div id="messagesList">Loading transmissions...</div>
+  </div>
 
-    <section class="container">
-        <h2 class="section-title">Core <span>Capabilities</span></h2>
-        <div class="grid">
-            <div class="card">
-                <h3>Ethical Hacking (Red Hat)</h3>
-                <p>Penetration testing, Linux server hardening, network defense, and vulnerability assessment.</p>
-            </div>
-            <div class="card">
-                <h3>Web Development</h3>
-                <p>Building interactive web applications and custom REST APIs with Node.js and JavaScript.</p>
-            </div>
-            <div class="card">
-                <h3>Python & Automation</h3>
-                <p>Developing CLI security tools, bash scripts, and automated workflows in Linux.</p>
-            </div>
-        </div>
-    </section>
+  <script>
+    const listEl = document.getElementById("messagesList");
+    const statusEl = document.getElementById("status");
+    const formEl = document.getElementById("msgForm");
 
-    <section class="container" id="contact">
-        <div class="contact-box">
-            <h2 class="section-title" style="margin-bottom: 20px;">Live <span>Comms Channel</span></h2>
-            <form id="contactForm">
-                <div class="input-group">
-                    <label>// YOUR_NAME</label>
-                    <input type="text" id="name" placeholder="Enter your name..." required>
-                </div>
-                <div class="input-group">
-                    <label>// MESSAGE_PAYLOAD</label>
-                    <textarea id="message" rows="3" placeholder="Write a message for Rx Rabbi..." required></textarea>
-                </div>
-                <button type="submit" class="cyber-btn" style="width: 100%;">Transmit Message</button>
-            </form>
-            <div id="msg-status"></div>
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text || "";
+      return div.innerHTML;
+    }
 
-            <div class="msg-feed">
-                <h3 style="color: #fff; margin-bottom: 15px; font-size: 1.1rem;">Recent Transmissions & Replies</h3>
-                <div id="messages-list">Loading transmissions...</div>
-            </div>
-        </div>
-    </section>
+    async function loadMessages() {
+      try {
+        const res = await fetch("/api/messages", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const messages = Array.isArray(data) ? data : (data.messages || []);
 
-    <footer>
-        <p>&copy; <span id="year"></span> Rx Rabbi | Red Hat & Cyber Security Portfolio</p>
-    </footer>
-
-    <script>
-        document.getElementById('year').textContent = new Date().getFullYear();
-
-        // Matrix background animation
-        const canvas = document.getElementById('matrix-canvas');
-        const ctx = canvas.getContext('2d');
-        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*';
-        const fontSize = 14;
-        let columns = 0;
-        let drops = [];
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            columns = Math.floor(canvas.width / fontSize);
-            drops = Array(columns).fill(1);
+        if (messages.length === 0) {
+          listEl.innerHTML = "<p>No transmissions yet. Be the first!</p>";
+          return;
         }
 
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
+        listEl.innerHTML = messages.map((m, idx) => {
+          const id = m.id ?? m._id ?? idx;
+          const sender = escapeHtml(m.name || m.sender || m.author || "Anonymous");
+          const text = escapeHtml(m.message || m.text || m.content || "");
+          const time = escapeHtml(m.time || m.createdAt || m.timestamp || "");
+          const reply = m.reply || m.adminReply || "";
 
-        setInterval(() => {
-            ctx.fillStyle = 'rgba(7, 9, 13, 0.08)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#ff1e42';
-            ctx.font = fontSize + 'px monospace';
-            for (let i = 0; i < drops.length; i++) {
-                const text = letters.charAt(Math.floor(Math.random() * letters.length));
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
-                drops[i]++;
-            }
-        }, 40);
+          return `
+            <div class="msg">
+              <div class="meta">From: <strong>${sender}</strong> ${time ? "• " + time : ""}</div>
+              <p style="margin: 8px 0;">${text}</p>
+              ${reply ? `<div class="reply-box"><strong>Admin Reply:</strong> ${escapeHtml(reply)}</div>` : ""}
+              <button class="reply-btn" onclick="sendReply('${escapeHtml(String(id))}')">Admin Reply</button>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        listEl.innerHTML = `<p style="color:#ff7b72;">Failed to load messages: ${escapeHtml(err.message)}</p>`;
+      }
+    }
 
-        // Typing role effect
-        const roles = ['Red Hat Ethical Hacker', 'Cyber Security Enthusiast', 'Full-Stack Developer'];
-        let rIdx = 0;
-        let cIdx = 0;
-        let del = false;
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("nameInput").value.trim();
+      const message = document.getElementById("msgInput").value.trim();
+      if (!name || !message) return;
 
-        function type() {
-            const curr = roles[rIdx];
-            document.getElementById('typed-text').textContent = del
-                ? curr.substring(0, --cIdx)
-                : curr.substring(0, ++cIdx);
-
-            if (!del && cIdx === curr.length) {
-                del = true;
-                setTimeout(type, 1500);
-            } else if (del && cIdx === 0) {
-                del = false;
-                rIdx = (rIdx + 1) % roles.length;
-                setTimeout(type, 300);
-            } else {
-                setTimeout(type, del ? 50 : 100);
-            }
-        }
-        type();
-
-        // API integration
-        const messagesList = document.getElementById('messages-list');
-
-        async function loadMessages() {
-            try {
-                const res = await fetch('/api/messages');
-                const data = await res.json();
-
-                if (!Array.isArray(data) || data.length === 0) {
-                    messagesList.innerHTML = '<p style="color:#94a3b8;">No transmissions yet. Be the first!</p>';
-                    return;
-                }
-
-                messagesList.innerHTML = data.map(item => `
-                    <div class="msg-item">
-                        <div class="msg-header">
-                            <span><strong>@${escapeHtml(item.name)}</strong></span>
-                            <span>${escapeHtml(new Date(item.timestamp).toLocaleString())}</span>
-                        </div>
-                        <p>${escapeHtml(item.message)}</p>
-                        ${item.reply
-                            ? `<div class="admin-reply"><strong>[Rx Rabbi Reply]:</strong> ${escapeHtml(item.reply)}</div>`
-                            : `<button class="reply-btn" onclick="adminReply('${escapeHtml(item.id)}')">Admin Reply</button>`
-                        }
-                    </div>
-                `).join('');
-            } catch (err) {
-                messagesList.innerHTML = '<p style="color:#ef4444;">Failed to connect to API server.</p>';
-            }
-        }
-
-        document.getElementById('contactForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const name = document.getElementById('name').value;
-            const message = document.getElementById('message').value;
-            const status = document.getElementById('msg-status');
-            status.style.color = '#22c55e';
-
-            try {
-                const res = await fetch('/api/messages', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, message })
-                });
-
-                if (res.ok) {
-                    status.textContent = '[SUCCESS] Message transmitted to server.';
-                    document.getElementById('contactForm').reset();
-                    loadMessages();
-                    setTimeout(() => { status.textContent = ''; }, 4000);
-                } else {
-                    const errData = await res.json();
-                    status.style.color = '#ef4444';
-                    status.textContent = `[ERROR] ${errData.error || 'Transmission failed.'}`;
-                }
-            } catch (err) {
-                status.style.color = '#ef4444';
-                status.textContent = '[ERROR] Transmission failed.';
-            }
+      statusEl.textContent = "Sending...";
+      try {
+        const res = await fetch("/api/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, sender: name, message, text: message })
         });
+        if (!res.ok) throw new Error("Failed to send (" + res.status + ")");
+        document.getElementById("msgInput").value = "";
+        statusEl.textContent = "Message transmitted!";
+        await loadMessages();
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+    });
 
-        async function adminReply(id) {
-            const password = prompt('Enter Admin Password:');
-            if (!password) return;
+    async function sendReply(id) {
+      const password = prompt("Enter Admin Password:");
+      if (!password) return;
+      const reply = prompt("Enter Admin Reply:");
+      if (!reply) return;
 
-            const reply = prompt('Write your reply as Rx Rabbi:');
-            if (!reply) return;
-
-            const res = await fetch('/api/reply', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, reply, password })
-            });
-
-            const result = await res.json();
-            if (res.ok) {
-                alert('Reply posted.');
-                loadMessages();
-            } else {
-                alert(result.error || 'Failed to post reply.');
-            }
+      try {
+        const res = await fetch("/api/reply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, password, adminPass: password, reply })
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert(result.error || "Wrong password or reply failed!");
+          return;
         }
+        await loadMessages();
+      } catch (err) {
+        alert("Error sending reply: " + err.message);
+      }
+    }
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-eta
+    loadMessages();
+  </script>
+</body>
+</html>
